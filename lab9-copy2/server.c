@@ -47,6 +47,10 @@ void *handle_client(void *arg) {
   while ((num_read = read(cfd, buf, BUF_SIZE - 1)) > 0) {
     buf[num_read] = '\0';
     // inc cntr and print message
+    // remove the trailing blank lines
+    if (buf[num_read - 1] == '\n') {
+      buf[num_read] = '\0';
+    }
     pthread_mutex_lock(&count_mutex);
     total_message_count++;
     printf("Msg #%4d; Client ID %d: %s\n", total_message_count, client_id, buf);
@@ -98,7 +102,7 @@ int main() {
     pthread_mutex_lock(&client_id_mutex);
     client->client_id = client_id_counter;
     client_id_counter++;
-    pthread_mutex_unlock(&client_id_counter);
+    pthread_mutex_unlock(&client_id_mutex);
 
     // TODO: call handle_client() when launching a new thread, and provide
     // client_info
