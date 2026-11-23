@@ -53,14 +53,14 @@ void *handle_client(void *arg) {
     }
     pthread_mutex_lock(&count_mutex);
     total_message_count++;
-    printf("Msg #%4d; Client ID %d: %s\n", total_message_count, client_id, buf);
+    printf("Msg #%4d; Client ID %d: %s", total_message_count, client_id, buf);
     pthread_mutex_unlock(&count_mutex);
   }
   // if num_read == -1
   if (num_read == -1) {
     perror("read");
   }
-  printf("Ending thread for clien %d\n", client_id);
+  printf("Ending thread for client %d\n", client_id);
   // printf end msg
   return NULL;
 }
@@ -91,7 +91,7 @@ int main() {
     // TODO: create a new thread when a new connection is encountered
     int cfd = accept(sfd, NULL, NULL);
     if (cfd == -1) {
-      handle_error(accept);
+      handle_error("accept");
     }
 
     struct client_info *client = malloc(sizeof(struct client_info));
