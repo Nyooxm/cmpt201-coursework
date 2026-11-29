@@ -47,6 +47,20 @@
  * that loops to take new clients. One thread per client to add messages to the shared list.
  */
 
+/* Explain the use of non-blocking sockets in this lab.
+ * How are sockets made non-blocking?
+ * Ans: set_non_blocking makes sockets non_blocking by reading the file descriptor flags with fcnt1
+ * and setting them back with O_NONBLOCK.
+ * What sockets are made non-blocking?
+ * Ans: The listening server socket in run_acceptor and client's connected socket in run_client.
+ * Why are these sockets made non-blocking? What purpose does it serve?
+ * Ans: A blocked thread is unable to check the run flag and accept and read sleep until a new
+ * client connects or data arrives.
+ * If no more clients connct the thread is never told to stop, causing the program to hang possibly.
+ * Non-blocking allows accept() and read(), for example, to return immediately with -1 so the loop
+ * keeps re-checking the flag and the thread can exit when told to, cleanly.
+ */
+
 struct list_node {
   struct list_node *next;
   void *data;
@@ -197,9 +211,7 @@ static void *run_acceptor(void *args) {
         num_clients++;
 
         // TODO: Create a new thread to handle the client
-        pthread_create(&threads[num_clients], NULL, run_client, &client_args[num_clients]);
-        num_clients++;
-        printf("Client connected!\n");
+        pthread_create(&threads[num_clients - 1], NULL, run_client, &client_args[num_clients - 1]);
       }
     }
   }
@@ -246,10 +258,11 @@ int main() {
   while (true) {
     pthread_mutex_lock(&list_mutex);
     int current = list_handle.count;
-    pthread_mutex_unlock(&list_mutex);
     if (current >= MAX_CLIENTS * NUM_MSG_PER_CLIENT) {
       break;
     }
+
+    pthread_mutex_unlock(&list_mutex);
   }
   aargs.run = false;
   pthread_join(acceptor_thread, NULL);
