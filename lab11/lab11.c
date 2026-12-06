@@ -16,6 +16,14 @@
     exit(EXIT_FAILURE);                                                                            \
   } while (0)
 
+// Task 3 Answers:
+// 1. Changing the message (Message 1, changed n to N for Non), caused message 1 to be crossed out
+// and red with "Do Not Trust!" sign.
+// 2. Changing the signature a little by doing signature[0] += 1 for example caused ALL the messages
+// to turn to Do Not Trust! and crossed out.
+// 3. Changing the public key, for example, i changed the first letter M to m, and upon building it
+// said "Could not load public key.%". So, yes it does detect an error.
+
 size_t read_all_bytes(const char *filename, void *buffer, size_t buffer_size) {
   FILE *file = fopen(filename, "rb");
   if (!file) {
@@ -71,7 +79,7 @@ int main() {
     fprintf(stderr, "Could not load public key.");
     exit(EXIT_FAILURE);
   }
-  fclose(pubkey);
+  fclose(fp);
 
   // Verify each message
   for (int i = 0; i < 3; i++) {
@@ -118,6 +126,9 @@ int verify(const char *message_path, const char *sign_path, EVP_PKEY *pubkey) {
   // read all data from sign_path file into the signature array
   size_t signature_len = read_all_bytes(sign_path, signature, MAX_FILE_SIZE);
 
+  // Changing signature for Task 3:
+  //  signature[0] += 1;
+
   // allocate a new digest context using evp_md_ctx_new()
   EVP_MD_CTX *ctx = NULL;
   ctx = EVP_MD_CTX_new();
@@ -138,13 +149,12 @@ int verify(const char *message_path, const char *sign_path, EVP_PKEY *pubkey) {
     return -1;
   }
 
-  if (1 == EVP_DigestVerifyFinal(ctx, signature, signature_len)) {
-    return 1; // valid
-  } else if (0 == EVP_DigestVerifyFinal(ctx, signature, signature_len)) {
-    return 0;
-  } else {
-    return -1;
-  }
+  int ret = EVP_DigestVerifyFinal(ctx, signature, signature_len);
 
+  if (ret == 1) {
+    return 1; // valid
+  } else if (ret == 0) {
+    return 0;
+  }
   return -1;
 }
